@@ -1,4 +1,4 @@
-# leaderboard
+# Flappy Cat
 
 A new Flutter project.
 
