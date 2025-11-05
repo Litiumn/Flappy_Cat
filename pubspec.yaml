@@ -1,0 +1,33 @@
+name: flappy_bird_clone
+description: A Flappy Bird style game built with Flutter + Flame
+publish_to: "none" # since this is a private/internal project
+version: 0.1.0+1
+
+environment:
+  sdk: ">=3.0.0 <4.0.0"
+
+dependencies:
+  flutter:
+    sdk: flutter
+
+  # Game engine
+  flame: ^1.33.0  # latest stable version. :contentReference[oaicite:1]{index=1}
+
+  # Local leaderboard storage (choose based on your preference – example here uses sqflite)
+  sqflite: ^2.3.0
+  path: ^1.9.0
+
+  # Optional helpers
+  google_fonts: ^6.2.1
+  flame_audio: ^2.1.5
+
+dev_dependencies:
+  flutter_test:
+    sdk: flutter
+  flutter_lints: ^2.0.0
+
+flutter:
+  uses-material-design: true
+
+  assets:
+    - assets/images/
