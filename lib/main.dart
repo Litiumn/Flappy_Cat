@@ -1,11 +1,34 @@
 import 'package:flutter/material.dart';
+import 'package:flutter/services.dart';
 import 'package:flame/game.dart';
+import 'package:sqflite/sqflite.dart';
 import 'game/flappy_bird_game.dart';
 import 'screens/game_over_dialog.dart';
 import 'screens/leaderboard_screen.dart';
 
-void main() {
+void main() async {
+  // CRITICAL: Initialize Flutter bindings first
   WidgetsFlutterBinding.ensureInitialized();
+  
+  print('🚀 Starting Flappy Bird Clone...');
+  
+  // Initialize sqflite for mobile
+  try {
+    // Test database initialization
+    final databasesPath = await getDatabasesPath();
+    print('✅ Database path initialized: $databasesPath');
+  } catch (e) {
+    print('❌ Error initializing database path: $e');
+  }
+  
+  // Lock orientation to portrait
+  await SystemChrome.setPreferredOrientations([
+    DeviceOrientation.portraitUp,
+    DeviceOrientation.portraitDown,
+  ]);
+  
+  print('✅ App initialization complete');
+  
   runApp(const MyApp());
 }
 
@@ -16,12 +39,12 @@ class MyApp extends StatelessWidget {
   Widget build(BuildContext context) {
     return MaterialApp(
       title: 'Flappy Bird Clone',
-      debugShowCheckedModeBanner: false,
       theme: ThemeData(
         primarySwatch: Colors.blue,
-        useMaterial3: true,
+        useMaterial3: false,
       ),
       home: const GameScreen(),
+      debugShowCheckedModeBanner: false,
     );
   }
 }
@@ -34,45 +57,47 @@ class GameScreen extends StatefulWidget {
 }
 
 class _GameScreenState extends State<GameScreen> {
-  late FlappyBirdGame game;
-  String? pendingPlayerName;
+  late final FlappyBirdGame _game;
 
   @override
   void initState() {
     super.initState();
-    game = FlappyBirdGame();
-    
-    // Set up game over callback
-    game.onGameOver = (int score) {
-      _showGameOverDialog(score);
-    };
+    print('🎮 Initializing game screen...');
+    _game = FlappyBirdGame();
+    _game.onGameOver = _showGameOverDialog;
   }
 
   void _showGameOverDialog(int score) {
-    showDialog(
-      context: context,
-      barrierDismissible: false,
-      builder: (BuildContext context) {
-        return GameOverDialog(
-          score: score,
-          onSubmit: () {
-            // Dialog already closed, name submitted
-          },
-          onNameSubmitted: (String name) {
-            pendingPlayerName = name;
-            game.saveScoreAndRestart(name);
-            
-            // Navigate to leaderboard after a short delay
-            Future.delayed(const Duration(milliseconds: 500), () {
-              Navigator.of(context).push(
-                MaterialPageRoute(
-                  builder: (context) => const LeaderboardScreen(),
-                ),
-              );
-            });
-          },
+    print('💀 Showing game over dialog with score: $score');
+    
+    // Small delay to ensure the game state is properly set
+    Future.delayed(const Duration(milliseconds: 100), () {
+      if (mounted) {
+        showDialog(
+          context: context,
+          barrierDismissible: false,
+          builder: (context) => GameOverDialog(
+            score: score,
+            onSubmit: () {
+              print('✅ Dialog submitted');
+            },
+            onNameSubmitted: (name) {
+              print('📝 Name submitted: $name');
+              _game.saveScoreAndRestart(name);
+            },
+          ),
         );
-      },
+      }
+    });
+  }
+
+  void _showLeaderboard() {
+    print('🏆 Opening leaderboard...');
+    Navigator.push(
+      context,
+      MaterialPageRoute(
+        builder: (context) => const LeaderboardScreen(),
+      ),
     );
   }
 
@@ -81,26 +106,35 @@ class _GameScreenState extends State<GameScreen> {
     return Scaffold(
       body: Stack(
         children: [
-          GameWidget(game: game),
-          
-          // Leaderboard button in top right
+          GameWidget(game: _game),
+          // Leaderboard button
           Positioned(
-            top: 40,
+            top: 50,
             right: 16,
-            child: FloatingActionButton(
-              mini: true,
-              onPressed: () {
-                Navigator.of(context).push(
-                  MaterialPageRoute(
-                    builder: (context) => const LeaderboardScreen(),
-                  ),
-                );
-              },
-              child: const Icon(Icons.leaderboard),
+            child: GestureDetector(
+              onTap: _showLeaderboard,
+              child: Container(
+                padding: const EdgeInsets.all(12),
+                decoration: BoxDecoration(
+                  color: const Color(0xFFDEB887),
+                  border: Border.all(color: Colors.black, width: 3),
+                ),
+                child: const Icon(
+                  Icons.leaderboard,
+                  size: 32,
+                  color: Colors.black,
+                ),
+              ),
             ),
           ),
         ],
       ),
     );
+  }
+
+  @override
+  void dispose() {
+    print('🛑 Disposing game screen...');
+    super.dispose();
   }
 }

@@ -30,9 +30,16 @@ class _GameOverDialogState extends State<GameOverDialog> {
     final name = _nameController.text.trim();
     if (name.isEmpty) {
       ScaffoldMessenger.of(context).showSnackBar(
-        const SnackBar(
-          content: Text('Please enter your name'),
-          duration: Duration(seconds: 2),
+        SnackBar(
+          content: const Text(
+            'PLEASE ENTER YOUR NAME',
+            style: TextStyle(
+              fontFamily: 'monospace',
+              fontWeight: FontWeight.bold,
+            ),
+          ),
+          backgroundColor: Colors.red[700],
+          duration: const Duration(seconds: 2),
         ),
       );
       return;
@@ -51,62 +58,133 @@ class _GameOverDialogState extends State<GameOverDialog> {
   Widget build(BuildContext context) {
     return Dialog(
       shape: RoundedRectangleBorder(
-        borderRadius: BorderRadius.circular(20),
+        borderRadius: BorderRadius.circular(0), // Sharp corners for pixel art
+        side: const BorderSide(color: Colors.black, width: 4),
       ),
-      child: Padding(
+      backgroundColor: const Color(0xFFDEB887),
+      child: Container(
+        decoration: BoxDecoration(
+          border: Border.all(color: Colors.black, width: 4),
+          color: const Color(0xFFDEB887),
+        ),
         padding: const EdgeInsets.all(24.0),
         child: Column(
           mainAxisSize: MainAxisSize.min,
           children: [
-            const Text(
-              'Game Over!',
-              style: TextStyle(
-                fontSize: 32,
-                fontWeight: FontWeight.bold,
-                color: Colors.red,
+            // Game Over Title
+            Container(
+              padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 8),
+              decoration: BoxDecoration(
+                color: Colors.red[700],
+                border: Border.all(color: Colors.black, width: 3),
               ),
-            ),
-            const SizedBox(height: 16),
-            Text(
-              'Score: ${widget.score}',
-              style: const TextStyle(
-                fontSize: 24,
-                fontWeight: FontWeight.bold,
-              ),
-            ),
-            const SizedBox(height: 24),
-            TextField(
-              controller: _nameController,
-              decoration: InputDecoration(
-                labelText: 'Enter your name',
-                border: OutlineInputBorder(
-                  borderRadius: BorderRadius.circular(12),
-                ),
-                prefixIcon: const Icon(Icons.person),
-              ),
-              textCapitalization: TextCapitalization.words,
-              enabled: !_isSubmitting,
-              onSubmitted: (_) => _handleSubmit(),
-            ),
-            const SizedBox(height: 24),
-            Row(
-              mainAxisAlignment: MainAxisAlignment.spaceEvenly,
-              children: [
-                ElevatedButton.icon(
-                  onPressed: _isSubmitting ? null : _handleSubmit,
-                  icon: const Icon(Icons.check),
-                  label: Text(_isSubmitting ? 'Saving...' : 'Submit'),
-                  style: ElevatedButton.styleFrom(
-                    padding: const EdgeInsets.symmetric(
-                      horizontal: 24,
-                      vertical: 12,
+              child: const Text(
+                'GAME OVER',
+                style: TextStyle(
+                  fontSize: 32,
+                  fontWeight: FontWeight.bold,
+                  color: Colors.white,
+                  fontFamily: 'monospace',
+                  shadows: [
+                    Shadow(
+                      blurRadius: 0,
+                      color: Colors.black,
+                      offset: Offset(2, 2),
                     ),
-                    shape: RoundedRectangleBorder(
-                      borderRadius: BorderRadius.circular(12),
+                  ],
+                ),
+              ),
+            ),
+            const SizedBox(height: 20),
+            
+            // Score Display
+            Container(
+              padding: const EdgeInsets.all(16),
+              decoration: BoxDecoration(
+                color: Colors.white,
+                border: Border.all(color: Colors.black, width: 3),
+              ),
+              child: Column(
+                children: [
+                  const Text(
+                    'SCORE',
+                    style: TextStyle(
+                      fontSize: 18,
+                      fontWeight: FontWeight.bold,
+                      fontFamily: 'monospace',
                     ),
                   ),
+                  const SizedBox(height: 8),
+                  Text(
+                    '${widget.score}',
+                    style: const TextStyle(
+                      fontSize: 48,
+                      fontWeight: FontWeight.bold,
+                      fontFamily: 'monospace',
+                      color: Color(0xFFD2691E),
+                    ),
+                  ),
+                ],
+              ),
+            ),
+            const SizedBox(height: 20),
+            
+            // Name Input
+            Container(
+              decoration: BoxDecoration(
+                color: Colors.white,
+                border: Border.all(color: Colors.black, width: 3),
+              ),
+              child: TextField(
+                controller: _nameController,
+                decoration: const InputDecoration(
+                  labelText: 'ENTER NAME',
+                  labelStyle: TextStyle(
+                    fontFamily: 'monospace',
+                    fontWeight: FontWeight.bold,
+                    color: Colors.black,
+                  ),
+                  border: InputBorder.none,
+                  contentPadding: EdgeInsets.all(12),
                 ),
-              ],
+                style: const TextStyle(
+                  fontFamily: 'monospace',
+                  fontWeight: FontWeight.bold,
+                  fontSize: 18,
+                ),
+                textCapitalization: TextCapitalization.words,
+                enabled: !_isSubmitting,
+                onSubmitted: (_) => _handleSubmit(),
+              ),
+            ),
+            const SizedBox(height: 20),
+            
+            // Submit Button
+            GestureDetector(
+              onTap: _isSubmitting ? null : _handleSubmit,
+              child: Container(
+                padding: const EdgeInsets.symmetric(horizontal: 32, vertical: 12),
+                decoration: BoxDecoration(
+                  color: _isSubmitting ? Colors.grey : Colors.green[600],
+                  border: Border.all(color: Colors.black, width: 3),
+                ),
+                child: Text(
+                  _isSubmitting ? 'SAVING...' : 'SUBMIT',
+                  style: const TextStyle(
+                    fontSize: 20,
+                    fontWeight: FontWeight.bold,
+                    color: Colors.white,
+                    fontFamily: 'monospace',
+                    shadows: [
+                      Shadow(
+                        blurRadius: 0,
+                        color: Colors.black,
+                        offset: Offset(2, 2),
+                      ),
+                    ],
+                  ),
+                ),
+              ),
             ),
           ],
         ),
